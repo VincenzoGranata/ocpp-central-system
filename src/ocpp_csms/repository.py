@@ -86,7 +86,5 @@ class InMemoryRepository:
 
     def list_transactions(self, cp_id: str | None = None) -> list[Transaction]:
         return [
-            tx
-            for tx in self._transactions.values()
-            if cp_id is None or tx.charge_point_id == cp_id
+            tx for tx in self._transactions.values() if cp_id is None or tx.charge_point_id == cp_id
         ]
