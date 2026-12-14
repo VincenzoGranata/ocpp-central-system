@@ -1,0 +1,22 @@
+services:
+  csms:
+    build: .
+    ports:
+      - "9000:9000"
+      - "8080:8080"
+    environment:
+      CSMS_ID_TAGS: "DEMO1,DEMO2"
+      CSMS_LOG_LEVEL: "INFO"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  simulator:
+    build: .
+    command: ["python", "-m", "simulator.charge_point", "--url", "ws://csms:9000/ocpp", "--id", "CP-001", "--wait-remote"]
+    depends_on:
+      csms:
+        condition: service_healthy
+    profiles: ["demo"]
